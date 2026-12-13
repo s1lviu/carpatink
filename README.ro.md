@@ -1,100 +1,87 @@
-# CarpatInk — Stație meteo pe Kindle pentru Brașov
+# CarpatInk — vremea pe un Kindle mai vechi
 
-**Stația meteo Kindle cu vedere spre Brașov.** Un Kindle Basic mai vechi devine un tablou meteo ilustrat: vremea de acum, șase repere orare, tendința presiunii și ceasul, toate pe un singur ecran e‑ink de 800 × 600 pixeli. Kindle-ul ia prognoza direct de la Open‑Meteo. Nu ai nevoie de server, calculator pornit permanent, cont sau cheie API.
+Transformă un Kindle într-o mică stație meteo cu vedere spre **Brașov**. Pe ecran vezi vremea de azi, orele următoare, tendința presiunii și ceasul. Kindle-ul ia prognoza singur, prin Wi-Fi; nu trebuie să ții pornit un server sau calculator.
 
-[English](README.md) · [Instalare](#instalare) · [Ghid pentru agent](INSTALL-AGENT.md) · [Cum funcționează](#cum-funcționează) · [Probleme frecvente](#probleme-frecvente)
+[English](README.md) · [Instalare](#instalare) · [Personalizează-l](#personalizează-l) · [Ghid pentru agent](INSTALL-AGENT.md)
 
-![Captură reală a ecranului Kindle cu vremea din Brașov, prognoza orară și graficul presiunii](assets/screenshots/real-kindle.png)
+![CarpatInk pe Kindle, cu Biserica Neagră, Tâmpa și prognoza pentru Brașov](assets/screenshots/real-kindle.png)
 
-*Captură directă din framebufferul Kindle Basic 2019 testat, 13 decembrie 2026. Este aplicația în funcțiune, nu o machetă din browser.*
+*Captură de pe Kindle Basic 2019 testat, 13 decembrie 2026. Așa arată aplicația în funcțiune.*
 
 <details>
 <summary>Vezi și varianta cu ninsoare</summary>
 
-![Previzualizare cu ninsoare desenată cu același atlas grafic folosit pe Kindle](assets/screenshots/snow-preview.png)
+![Previzualizare cu ninsoare, creată din ilustrația folosită pe Kindle](assets/screenshots/snow-preview.png)
 
-*Previzualizare desenată cu atlasul aplicației. Valorile meteo sunt un exemplu.*
+*Previzualizare a ilustrației, cu valori meteo de exemplu.*
 
 </details>
 
-## Ce arată
+## Ce afișează
 
-- Temperatura, cum se simte, starea vremii, vântul, umiditatea, apusul și bateria.
-- Șase repere ale prognozei, din două în două ore, cu șansa de precipitații.
-- Presiunea în **mmHg** și un grafic scurt al evoluției din ultimele aproximativ șase ore.
-- Ora actualizată la fiecare minut când Kindle-ul este activ, la fiecare 15 minute în repaus și imediat după trezire.
-- Ultima prognoză validă când lipsește internetul. Atingi ecranul ca să reîncerci; ții apăsat ca să revii în KOReader.
+- Un singur ecran, fără derulare. Peisajul se schimbă după vreme și momentul zilei.
+- Temperatura, cum se simte, vântul, umiditatea, apusul, bateria și șase repere ale prognozei.
+- Presiunea în **mmHg**, cu un grafic mic al direcției recente.
+- Ceas actualizat la fiecare minut când Kindle-ul este treaz și la 15 minute pe ecranul de repaus al configurației testate.
+- Ultima prognoză bună rămâne vizibilă când nu merge Wi-Fi-ul. Atingi ecranul ca să reîncerci; ții apăsat ca să revii în KOReader.
+- Mai puține descărcări când vremea este stabilă sau bateria este aproape goală.
 
-Aceasta este o prognoză pentru Brașov, nu o măsurătoare făcută de senzori locali.
+Sunt estimări meteo pentru Brașov, nu măsurători făcute de un senzor din locuință.
+
+## Merge pe Kindle-ul meu?
+
+Ai nevoie de un Kindle pe care funcționează **KOReader** și Wi-Fi. CarpatInk este făcut pentru un **ecran de 600 × 800 pixeli**, ținut pe orizontală. A fost testat pe **Kindle Basic 2019 (KT4 / J9G29R), firmware 5.18.1**, cu KOReader KindleHF v2026.07.1. Alte modele nu au fost testate.
+
+Dacă KOReader se deschide deja, urmează cei trei pași de mai jos. Dacă ai doar software-ul Amazon, verifică modelul și firmware-ul exact în [ghidul KindleModding](https://kindlemodding.org/jailbreaking/), apoi urmează [ghidul KOReader pentru Kindle](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices). Simpla copiere a CarpatInk nu instalează KOReader și nu face jailbreak.
+
+**Kindle-ul tău, decizia ta.** Jailbreak-ul și instalarea unui software extern pot afecta funcționarea, datele sau autonomia dispozitivului. CarpatInk este un proiect independent, fără legătură cu Amazon, oferit **ca atare, fără nicio garanție**. Îți asumi integral răspunderea pentru jailbreak, instalare, folosire și consecințele asupra dispozitivului. Citește instrucțiunile pentru modelul tău înainte să începi.
 
 ## Instalare
 
-### Ce îți trebuie
+1. Ieși complet din KOReader. Conectează Kindle-ul cu un cablu USB de date. Pe unitatea lui trebuie să vezi `documents/` și `koreader/`.
+2. Pe macOS sau Linux, din dosarul acestui proiect, rulează `./scripts/install.sh "/Volumes/Kindle"`, înlocuind `/Volumes/Kindle` cu calea reală a Kindle-ului. Pe Windows, copiază tot dosarul `koreader/plugins/brasov.koplugin/` în `koreader/plugins/` de pe Kindle.
+3. Ejectează Kindle-ul. Deschide KOReader, apoi **Tools → Meteo Brașov → Deschide panorama**. Salvează o rețea Wi-Fi și verifică ora Kindle-ului pentru a primi prognoza.
 
-| Componentă | Configurația testată |
-| --- | --- |
-| Kindle | Basic 2019 / KT4 / J9G29R, ecran 600 × 800 |
-| Firmware | 5.18.1 |
-| Aplicație gazdă | KOReader KindleHF v2026.07.1 |
-| Internet | Rețea Wi‑Fi salvată pe Kindle |
+Opțiunea `--shortcut` adaugă **Meteo Brașov** în Biblioteca Amazon dacă jailbreak-ul permite scriptleturi `.sh`. Aplicația funcționează și fără scurtătură. Pentru verificări pe dispozitiv și configurații mai puțin obișnuite, vezi [ghidul pentru agent](INSTALL-AGENT.md).
 
-Pluginul acceptă panoul de 600 × 800 pixeli, folosit în orientare peisaj. Nu am testat alte rezoluții sau modele Kindle.
+## Personalizează-l
 
-1. **Fă jailbreak dacă Kindle-ul nu îl are deja.** Verifică modelul și versiunea exactă în [asistentul KindleModding](https://kindlemodding.org/jailbreaking/). Pe dispozitivul testat am folosit [SpiderCat](https://kindlemodding.org/jailbreaking/SpiderCat/). Urmează instrucțiunile actuale ale proiectului respectiv, inclusiv pașii de după jailbreak.
-2. **Instalează KOReader.** Dacă jailbreak-ul include KPM, caută pe Kindle, pe rând: `;kpm update`, `;kpm upgrade`, `;kpm install koreader`. Altfel urmează [ghidul oficial KOReader pentru Kindle](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices). Pentru firmware 5.16.3 sau mai nou, alege pachetul KindleHF. Noi am testat [v2026.07.1](https://github.com/koreader/koreader/releases/tag/v2026.07.1).
-3. **Ieși complet din KOReader înainte de conectarea USB.** În rădăcina unității Kindle trebuie să vezi dosarele `documents/` și `koreader/`.
-4. **Copiază pluginul.** Pune dosarul `koreader/plugins/brasov.koplugin/` din acest repository în `<rădăcina Kindle>/koreader/plugins/brasov.koplugin/`. Copiază fișierele în dosarul existent; nu înlocui întregul KOReader. Pe macOS sau Linux folosește `./scripts/install.sh /cale/către/Kindle` (adaugă `--shortcut` doar dacă jailbreak-ul permite scriptleturi în bibliotecă). Agenții pot urma [ghidul scurt](INSTALL-AGENT.md).
-5. **Ejectează Kindle-ul**, pornește KOReader și alege meniul de sus → **Tools → Meteo Brașov → Deschide panorama**. După prima descărcare reușită apare și graficul presiunii.
-
-Dacă jailbreak-ul tău știe să pornească fișiere `.sh` din Biblioteca Amazon, poți copia opțional `documents/Meteo-Brasov.sh` în dosarul `documents/` de pe Kindle. Vei avea o scurtătură **Meteo Brașov** care deschide KOReader direct la stație. Pluginul funcționează și fără scurtătură, din meniul KOReader.
+Versiunea inclusă este pentru Brașov. Pentru alt oraș, alt reper, altă limbă sau alte informații pe ecran, un agent poate modifica o copie a proiectului. Completează parantezele de mai jos și trimite textul unui agent de programare. Atașează o fotografie doar dacă îți aparține sau ai dreptul să o folosești. [Ghidul de personalizare](CUSTOMIZE.md) îi arată agentului ce fișiere trebuie schimbate.
 
 ```text
-rădăcina unității Kindle/
-├── documents/
-│   └── Meteo-Brasov.sh           # scurtătură opțională
-└── koreader/
-    └── plugins/
-        └── brasov.koplugin/      # copiază tot dosarul
+Adaptează https://github.com/s1lviu/carpatink pentru Kindle-ul meu.
+Citește mai întâi AGENTS.md, CUSTOMIZE.md și INSTALL-AGENT.md.
+
+Kindle-ul meu: [modelul și firmware-ul; spune dacă KOReader pornește deja]
+Localitatea: [orașul, regiunea, țara]
+Ilustrația: [reperul și stilul dorit; pot atașa o fotografie pe care am dreptul să o folosesc]
+Ce să afișeze: [informații meteo, alte informații utile și ce să lipsească]
+Limba și unitățile: [de exemplu română, °C, km/h, mmHg]
+Bateria și actualizările: [de exemplu echilibrat, ca în varianta originală]
+Conectare pentru instalare: [USB sau SSH deja configurat]
+
+Creează o variantă personală pentru localitatea și ecranul meu. Păstrează
+prognoza direct pe Kindle, fără server. Verifică ora locală, schimbările de
+oră, încadrarea textului și ilustrația pentru zi și noapte. Arată-mi întâi
+o previzualizare, rulează testele, instalează dacă dispozitivul este pregătit
+și verifică pe Kindle o prognoză nouă. Spune-mi ce pași trebuie să fac eu pe
+dispozitiv și ce nu ai putut testa. Nu publica chei, fișiere personale sau
+fotografia mea de referință într-un repository public. Dacă o informație cerută
+are nevoie de altă sursă de date, explică-mi opțiunile înainte să o adaugi.
 ```
 
-Este necesar KOReader deja instalat. Fișierele copiate pe un Kindle cu software Amazon nemodificat nu pot porni singure.
+## Folosire și ajutor
 
-## Folosire și baterie
-
-| Gest | Rezultat |
+| Pe ecranul meteo | Ce se întâmplă |
 | --- | --- |
 | Atingere scurtă | Cere o prognoză nouă |
 | Apăsare lungă | Revine în KOReader |
-| Tools → Meteo Brașov | Deschide stația, configurează Wi‑Fi automat și rotește imaginea cu 180° |
+| Tools → Meteo Brașov | Deschide stația sau schimbă opțiunile Wi-Fi și orientarea |
 
-În timpul zilei, aplicația verifică vremea de regulă o dată pe oră. Când ploaia sau ninsoarea sunt prezente ori apropiate, intervalul scade la zece minute. Între 23:00 și 06:00 verifică la trei ore. Sub 15% baterie, fără alimentare, intervalul devine șase ore; la 5% sau mai puțin, actualizările meteo automate se opresc. Ceasul are programul lui separat și nu descarcă prognoza la fiecare minut.
+Dacă vezi **„Actualizare eșuată · Date salvate”**, verifică Wi-Fi-ul și ora Kindle-ului, apoi atinge ecranul o dată. Prognoza salvată rămâne vizibilă. Dacă **Meteo Brașov** lipsește din Tools, verifică dacă pe Kindle există `koreader/plugins/brasov.koplugin/main.lua`, apoi repornește KOReader. Alte verificări sunt în [INSTALL-AGENT.md](INSTALL-AGENT.md).
 
-SSH-ul integrat în KOReader este opțional și util pentru dezvoltare. Când Kindle-ul doarme, Wi‑Fi-ul se poate deconecta; SSH revine după trezire și reconectare. Repository-ul nu conține chei SSH, parole, fișiere personale sau prognoza salvată pe dispozitiv.
+## Credite și fișierele proiectului
 
-## Cum funcționează
+Prognoza vine de la [Open-Meteo](https://open-meteo.com/) sub [CC BY 4.0](https://open-meteo.com/en/terms). Interfața folosește pictograme [Lucide](https://lucide.dev/) și fontul [Roboto](https://github.com/googlefonts/roboto-3-classic); notificările de licență sunt în dosarul pluginului. Ilustrația Brașovului a fost generată pornind de la o fotografie furnizată de utilizator și adaptată pentru e-ink. Fotografia nu este inclusă.
 
-```text
-Open‑Meteo prin HTTPS → validare JSON → model meteo → atlas grafic → ecran Kindle
-                             ↘ ultima prognoză validă rămâne salvată local
-```
-
-Codul este în [`koreader/plugins/brasov.koplugin/`](koreader/plugins/brasov.koplugin/): `main.lua` gestionează KOReader, rețeaua și repausul; `weather.lua` interpretează datele; `layout.lua` aranjează ecranul; `atlas.lua` și `sheet.gray` conțin textul și desenele pregătite pentru e‑ink. Atlasul este inclus, așa că instalarea nu cere JavaScript, Python sau compilare. Pentru a modifica cele zece scene meteo, contribuitorii pot rula [`tools/build_scenes.py`](tools/build_scenes.py) cu Python 3 și FFmpeg.
-
-## Probleme frecvente
-
-| Simptom | Ce verifici |
-| --- | --- |
-| Nu apare Meteo Brașov în Tools | Calea trebuie să se termine în `koreader/plugins/brasov.koplugin/`; repornește KOReader. |
-| „Actualizare eșuată · Date salvate” | Conectează Wi‑Fi, verifică ora Kindle-ului, atinge ecranul și așteaptă câteva secunde. |
-| Apare mmHg, dar nu și graficul | Actualizează prognoza. Un cache vechi nu are punctele orare de presiune. |
-| Ceasul pare oprit în repaus | Avansează la minutele 00, 15, 30 și 45; după trezire se corectează imediat. |
-| Kindle-ul nu apare în Finder/Explorer | Ieși complet din KOReader, apoi reconectează cablul de date. |
-| SSH nu răspunde | Trezește Kindle-ul, reconectează Wi‑Fi și verifică Tools → Network → SSH server. |
-
-Dacă problema persistă, verifică `koreader/crash.log` și menționează modelul, firmware-ul, versiunea KOReader și mesajul vizibil într-un issue. Nu publica parole sau chei private.
-
-## Credite și licențe
-
-Date meteo: [Open‑Meteo](https://open-meteo.com/), [CC BY 4.0](https://open-meteo.com/en/terms). Pictograme: [Lucide](https://lucide.dev/) sub ISC, unele derivate din Feather sub MIT. Font: [Roboto](https://github.com/googlefonts/roboto-3-classic) sub Apache 2.0. Notificările de licență sunt lângă fișierele pluginului. Ilustrația Brașovului a fost generată pornind de la o fotografie furnizată de utilizator și adaptată pentru e-ink; fotografia nu este distribuită. KOReader, lansatorul și jailbreak-ul sunt proiecte separate. Câteva fișiere KOReader folosite numai de testele de integrare își păstrează licența AGPL-3.0 în `tests/support/`.
-
-Codul și ilustrația originale CarpatInk sunt publicate sub [MIT](LICENSE). Pentru contribuții, vezi [CONTRIBUTING.md](CONTRIBUTING.md). Agenții care lucrează în acest repository trebuie să citească [AGENTS.md](AGENTS.md).
+Codul și ilustrația originale CarpatInk au licență [MIT](LICENSE). KOReader și uneltele de jailbreak sunt proiecte separate. Pentru dezvoltare, vezi [AGENTS.md](AGENTS.md) și [CUSTOMIZE.md](CUSTOMIZE.md); pentru contribuții, vezi [CONTRIBUTING.md](CONTRIBUTING.md).

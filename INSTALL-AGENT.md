@@ -2,6 +2,10 @@
 
 Goal: get the Brașov panorama running on the Kindle itself. The host computer is needed only to copy files. CarpatInk fetches weather directly from Open-Meteo afterward.
 
+For a different location, illustration or set of measurements, make the changes described in [CUSTOMIZE.md](CUSTOMIZE.md) before copying the plugin.
+
+Before device changes, make sure the owner has read the responsibility and no-warranty note in [README.md](README.md#can-i-use-it). Use the current jailbreak and KOReader instructions for their exact model and firmware.
+
 ## 1. Identify the device
 
 Read **Settings → Device Options → Device Info** on the Kindle and record the model/generation and firmware version. Do not copy the full serial number into logs or issues. The tested device is **Kindle Basic 2019 / KT4 / J9G29R, firmware 5.18.1**, with a **600 × 800** display and **KOReader KindleHF v2026.07.1**. Other 600 × 800 Kindles may fit the layout but are untested. For example, [WP63GW is a 7th-generation Kindle Basic with a 6-inch screen](https://www.ifixit.com/Device/Kindle_7th_Generation); its firmware and KOReader setup still need checking. “7th generation” does not mean 7 inches.

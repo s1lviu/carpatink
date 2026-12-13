@@ -2,7 +2,7 @@
 
 CarpatInk is a KOReader plugin that turns a 600 × 800 Kindle panel into one 800 × 600 Brașov weather screen. The Kindle requests Open-Meteo data directly over HTTPS. Keep installation independent of a computer, local server, account, API key, or separate sensor.
 
-For a device installation, follow [INSTALL-AGENT.md](INSTALL-AGENT.md) first. It is the operational runbook; this file is the contributor guide.
+For a device installation, follow [INSTALL-AGENT.md](INSTALL-AGENT.md) first. To adapt the location, artwork or displayed information, follow [CUSTOMIZE.md](CUSTOMIZE.md). This file is the contributor guide.
 
 ## Repository map
 
