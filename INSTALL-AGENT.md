@@ -28,6 +28,8 @@ Eject the Kindle cleanly before unplugging it. Do not connect USB storage while 
 
 Open KOReader → top menu → **Tools → Meteo Brașov → Deschide panorama**. Confirm that the entire screen fits without scrolling, the clock advances after a minute, and a short tap refreshes the forecast. Hold the panorama to return to KOReader. The device needs a saved Wi-Fi network and a correct clock for HTTPS. If the shortcut was installed, you can also open **Meteo Brașov** from the Amazon library.
 
+For a sleep check, leave the panorama open and let the Kindle sleep. On the tested Kindle, the clock should change at the next 15-minute mark. Check the actual e-ink screen; a log entry or framebuffer buffer alone does not prove that the glass refreshed. A weather check needs at least an hour on battery: the Kindle briefly wakes for Wi-Fi, fetches directly from Open-Meteo, then sleeps again. SSH may be unreachable during deep sleep even when this works correctly.
+
 If the page says **„Actualizare eșuată · Date salvate”**, check Wi-Fi and the Kindle clock, tap once, and wait. A successful old forecast remains visible offline. If the plugin is absent from Tools, inspect the path `koreader/plugins/brasov.koplugin/main.lua` on the USB volume and restart KOReader.
 
 ## Optional: install over an already configured SSH connection
