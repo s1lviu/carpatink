@@ -1,0 +1,17 @@
+.DS_Store
+.Spotlight-V100/
+.Trashes/
+tests/.tmp/
+**/ultima-prognoza.json
+**/ultima-prognoza.json.new
+**/crash.log
+**/settings.reader.lua
+**/authorized_keys
+**/id_rsa
+**/id_ed25519
+**/id_ecdsa
+*.key
+*.pem
+*.p12
+*.swp
+*~
