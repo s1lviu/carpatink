@@ -144,7 +144,6 @@ function Board:init()
             -- Drain the paint and e-ink refresh while this RTC wake is active.
             self:render(self.state,true)
             UI:forceRePaint()
-            UI:waitForVSync()
             -- Rearm after WakeupMgr has removed the alarm that just fired.
             UI:scheduleIn(0.1,self.clockRearm)
         end
@@ -318,6 +317,7 @@ function Board:onResume()
     self.dimen=size()
     -- Sleep may have lasted less than 15 minutes; show the current minute now.
     self:render(self.state,true)
+    UI:forceRePaint()
     self:armClock()
     if self.autoWakeAt or (not self.busy and (not self.data or self.state~="ok" or os.time()-self.data.stamp>=900)) then
         UI:scheduleIn(1,self.timer)

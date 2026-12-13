@@ -105,7 +105,6 @@ function UI:scheduleIn(sec,cb)self.timers[cb]=sec end
 function UI:show(w)table.insert(self.stack,w)end
 function UI:setDirty(...)self.lastDirty={...}end
 function UI:forceRePaint() self.repaints=self.repaints+1 end
-function UI:waitForVSync() self.vsyncs=(self.vsyncs or 0)+1 end
 function UI:close(w)
  w:handleEvent(E:new("CloseWidget"))
  for i,v in ipairs(self.stack)do if v==w then table.remove(self.stack,i) break end end
@@ -151,7 +150,7 @@ powerd.state="screenSaver"
 assert(rtc.alarms[b.clockWake]==900-now%900+0.1 and rtc.alarms[b.clockWake]>60)
 assert(not UI.timers[b.clockTick])
 b.clockWake();rtc.alarms[b.clockWake]=nil
-assert(UI.repaints==1 and UI.vsyncs==1 and UI.lastDirty[2]=="ui", "RTC clock must repaint e-ink before the callback returns")
+assert(UI.repaints==1 and UI.lastDirty[2]=="ui", "RTC clock must repaint e-ink before the callback returns")
 run(b.clockRearm);assert(rtc.alarms[b.clockWake])
 b.wake();rtc.alarms[b.wake]=nil
 run(b.weatherWakeTask)
@@ -164,8 +163,10 @@ event("Suspend");powerd.state="screenSaver"
 power.charging=true;event("Charging");assert(rtc.alarms[b.wake]==600 and rtc.alarms[b.clockWake] and not UI.timers[b.timer])
 power.charging=false;event("NotCharging");assert(rtc.alarms[b.wake])
 local beforeResume=BB.tostring(b.frame)
+local repaintsBeforeResume=UI.repaints
 now=now+120
 event("Resume");assert(not alarm() and not b.overlay and #UI.stack==1)
+assert(UI.repaints==repaintsBeforeResume+1,"manual wake must repaint the current clock immediately")
 assert(UI.timers[b.clockTick]>0 and UI.timers[b.clockTick]<=60.1)
 assert(BB.tostring(b.frame)~=beforeResume and UI.lastDirty[2]=="ui")
 local pos=require("ui/geometry"):new{x=25,y=26,w=1,h=1}
