@@ -136,21 +136,33 @@ function Board:init()
     self.timer=function() if self.visible then self:refresh(false) end end
     self.wake=function()
         -- WakeupMgr removes its current alarm AFTER the callback returns.
-        if self.visible and self.overlay then UI:scheduleIn(0.1,self.timer) end
+        if self.visible and self.overlay then UI:scheduleIn(0.1,self.weatherWakeTask) end
     end
     self.clockWake=function()
-        if self.visible and self.overlay then UI:scheduleIn(0.1,self.clockTick) end
+        if self.visible and self.overlay then
+            -- Kindle can suspend again before a queued paint reaches the panel.
+            -- Drain the paint and e-ink refresh while this RTC wake is active.
+            self:render(self.state,true)
+            UI:forceRePaint()
+            UI:waitForVSync()
+            -- Rearm after WakeupMgr has removed the alarm that just fired.
+            UI:scheduleIn(0.1,self.clockRearm)
+        end
     end
+    self.clockRearm=function() if self.visible and self.sleeping then self:armClock() end end
     self.clockTick=function()
         if self.visible and (not self.sleeping or self.overlay) then
             self:render(self.state,true)
             self:armClock()
         end
     end
+    self.weatherWakeTask=function() self:startWeatherWake() end
+    self.autoSleepTask=function() self:returnToSleep() end
     self:render("loading")
 end
 function Board:cancelClock()
     UI:unschedule(self.clockTick)
+    UI:unschedule(self.clockRearm)
     if self.clockArmed and Device.wakeup_mgr then
         Device.wakeup_mgr:removeTasks(nil,self.clockWake)
         self.clockArmed=false
@@ -185,7 +197,9 @@ function Board:plan()
     local battery,charging=energy()
     if battery and not charging and battery<=5 then self:render("low") return end
     local delay=self.weather.interval(self.data,battery,charging,self.state=="offline" or self.state=="stale",os.time())
-    if self.overlay and Device.wakeup_mgr and not charging then
+    -- A network wake briefly resumes the Kindle; limit that cost on battery.
+    if self.sleeping and not charging then delay=math.max(delay,3600) end
+    if self.overlay and Device.wakeup_mgr then
         local ok=pcall(Device.wakeup_mgr.addTask,Device.wakeup_mgr,delay,self.wake)
         self.armed=ok
         if ok then return end
@@ -210,25 +224,26 @@ function Board:finish(success)
     local state="offline"
     if success then
         state=math.abs(os.time()-self.data.stamp)>5400 and "stale" or "ok"
+    else
+        log.warn("Meteo Brasov: forecast update failed after",self.attempts or 0,"network checks")
     end
     self:render(state)
     self:plan()
+    if self.autoWakeAt then UI:scheduleIn(2,self.autoSleepTask) end
 end
 function Board:checkNetwork()
     if not self.visible or not self.busy then return end
+    if os.time()-self.refreshStarted>=60 then return self:finish(false) end
     self.attempts=self.attempts+1
     local ok,connected=pcall(Network.isConnected,Network)
-    if (ok and connected) or self.attempts==4 or self.attempts==8 then
+    if (ok and connected and (self.attempts==1 or self.attempts%4==0)) or self.attempts==4 or self.attempts==8 or self.attempts==12 or self.attempts==16 then
         local worked,body=pcall(fetch,self.weather.url)
         if worked and self:load(body) then
             store(self.cache,body)
             return self:finish(true)
         end
-        -- A freshly restored interface may acquire its IP before its route.
-        if self.retried or not self.wifiStarted then return self:finish(false) end
-        self.retried=true
     end
-    if self.attempts>=12 then return self:finish(false) end
+    if self.attempts>=20 then return self:finish(false) end
     UI:scheduleIn(1,self.poll)
 end
 function Board:refresh(manual)
@@ -237,8 +252,8 @@ function Board:refresh(manual)
     local battery,charging=energy()
     if not manual and battery and battery<=5 and not charging then self:render("low") return end
     self.busy=true
+    self.refreshStarted=os.time()
     self.attempts=0
-    self.retried=false
     if manual and self.data then self:render("loading") end
     local ok,on=pcall(Network.isWifiOn,Network)
     if not ok then return self:finish(false) end
@@ -246,11 +261,20 @@ function Board:refresh(manual)
         if not self.autoWifi then return self:finish(false) end
         self.wifiStarted=true
         if not pcall(Network.restoreWifiAsync,Network) then return self:finish(false) end
+    else
+        local connectedOk,connected=pcall(Network.isConnected,Network)
+        if connectedOk and not connected and self.autoWifi then
+            pcall(Network.restoreWifiAsync,Network)
+        end
     end
     UI:scheduleIn(on and 0.1 or 1.5,self.poll)
 end
 function Board:onTapWeather()
-    if not self.sleeping then self:refresh(true) end
+    if not self.sleeping then
+        self.autoWakeAt=nil
+        UI:unschedule(self.autoSleepTask)
+        self:refresh(true)
+    end
     return true
 end
 function Board:onExitWeather()
@@ -261,6 +285,9 @@ Board.onBack=Board.onExitWeather
 function Board:onSuspend()
     if not self.visible or self.sleeping then return end
     self.sleeping=true
+    self.autoWakeAt=nil
+    UI:unschedule(self.autoSleepTask)
+    UI:unschedule(self.weatherWakeTask)
     self:cancelClock()
     self:cancelAlarm()
     self:disconnect()
@@ -284,15 +311,46 @@ end
 function Board:onResume()
     if not self.visible or not self.sleeping then return end
     self.sleeping=false
+    -- If a requested wake never completed, a later manual wake is not ours.
+    if self.autoWakeAt and os.time()-self.autoWakeAt>45 then self.autoWakeAt=nil end
     self:cancelAlarm()
     self:removeCover()
     self.dimen=size()
     -- Sleep may have lasted less than 15 minutes; show the current minute now.
     self:render(self.state,true)
     self:armClock()
-    if not self.busy and (not self.data or self.state~="ok" or os.time()-self.data.stamp>=900) then
-        UI:scheduleIn(0.5,self.timer)
+    if self.autoWakeAt or (not self.busy and (not self.data or self.state~="ok" or os.time()-self.data.stamp>=900)) then
+        UI:scheduleIn(1,self.timer)
     else self:plan() end
+end
+function Board:startWeatherWake()
+    if not self.visible or not self.sleeping or not self.overlay then return end
+    -- Keep an RTC fallback if this Kindle cannot leave the screensaver.
+    self:plan()
+    local powerd=Device.powerd
+    if not powerd or not powerd.getPowerdState or not powerd.toggleSuspend then
+        return self:refresh(false)
+    end
+    local ok,state=pcall(powerd.getPowerdState,powerd)
+    if not ok or (state~="screenSaver" and state~="suspended") then return end
+    self.autoWakeAt=os.time()
+    log.info("Meteo Brasov: briefly waking for forecast")
+    if not pcall(powerd.toggleSuspend,powerd) then
+        self.autoWakeAt=nil
+        log.warn("Meteo Brasov: could not wake for forecast")
+    end
+end
+function Board:returnToSleep()
+    local started=self.autoWakeAt
+    self.autoWakeAt=nil
+    if not started or not self.visible or self.sleeping then return end
+    local powerd=Device.powerd
+    if not powerd or not powerd.getPowerdState or not powerd.toggleSuspend then return end
+    local ok,state=pcall(powerd.getPowerdState,powerd)
+    if ok and state=="active" then
+        log.info("Meteo Brasov: forecast cycle finished; returning to sleep")
+        pcall(powerd.toggleSuspend,powerd)
+    end
 end
 function Board:onCharging()
     if not self.visible then return end
@@ -302,6 +360,9 @@ function Board:onNotCharging() self:plan() end
 function Board:onCloseWidget()
     if not self.visible then return end
     self.visible=false
+    self.autoWakeAt=nil
+    UI:unschedule(self.autoSleepTask)
+    UI:unschedule(self.weatherWakeTask)
     self:cancelClock()
     self:cancelAlarm()
     self:disconnect()
@@ -363,7 +424,7 @@ function Station:addToMainMenu(items)
                 local rtc=Device:isKindle() and Device:supportsScreensaver() and Device.wakeup_mgr
                 UI:show(Info:new{text="Atinge pentru actualizare. Ține apăsat pentru ieșire.\n\n"..
                   (rtc and "KOReader oferă temporizator de repaus." or "Reîmprospătarea în repaus nu este disponibilă pe acest dispozitiv.")..
-                  "\n\nCeasul arată ora Kindle-ului: la fiecare minut când este treaz, la 15 minute în repaus și imediat la trezire. Presiunea este în mmHg; graficul arată tendința estimată în ultimele șase ore.\n\nPrognoză prelucrată de la Open-Meteo.com · CC BY 4.0"})
+                  "\n\nCeasul arată ora Kindle-ului: la fiecare minut când este treaz, la 15 minute în repaus și imediat la trezire. Pentru prognoză, Kindle-ul se trezește scurt, cel mult o dată pe oră când folosește bateria, apoi adoarme. Presiunea este în mmHg; graficul arată tendința estimată în ultimele șase ore.\n\nPrognoză prelucrată de la Open-Meteo.com · CC BY 4.0"})
             end}
         }
     }

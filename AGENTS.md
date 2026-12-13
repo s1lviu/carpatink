@@ -16,7 +16,7 @@ For a device installation, follow [INSTALL-AGENT.md](INSTALL-AGENT.md) first. To
 
 1. Keep the 800 × 600 landscape scene fully visible without scrolling. The image may rotate 180° for the physical Kindle orientation.
 2. Keep the request on the Kindle and the last valid forecast cached locally. Never require a Mac, server or background host process.
-3. Keep clock refresh separate from forecast refresh. The clock moves every minute while awake and every 15 minutes on the sleep screen; weather requests adapt to conditions and battery level.
+3. Keep clock refresh separate from forecast refresh. The clock moves every minute while awake and every 15 minutes on the sleep screen, repainting before the RTC callback returns. Weather requests adapt to conditions and battery level; on battery, sleep-state network wakes stay at least one hour apart and return the device to sleep after fetching.
 4. Preserve honest labels: forecast data is not a local sensor reading, and the precipitation strip is not an official ANM alert.
 5. Do not silently change the tested device claim: Basic 2019 / KT4 / J9G29R, firmware 5.18.1, KOReader KindleHF v2026.07.1. Test other devices before claiming compatibility.
 6. Never add keys, passwords, serial numbers, cached forecasts, crash logs, personal books or the user's reference photograph to the repository.

@@ -23,8 +23,11 @@ Turn a Kindle into a small weather station with a view of **Brașov**. The scree
 - Temperature, feels-like temperature, wind, humidity, sunset, battery and six forecast stops.
 - Pressure in **mmHg**, plus a small graph showing its recent direction.
 - A clock that updates every minute while the Kindle is awake and every 15 minutes on the sleep screen of the tested setup.
+- While asleep, the Kindle briefly wakes for a weather update, then returns to sleep. These network wakes are at least one hour apart on battery; the clock uses a small screen refresh without Wi-Fi.
 - The last good forecast stays visible if Wi-Fi is unavailable. Tap to try again; press and hold to return to KOReader.
 - Fewer weather downloads when conditions are steady or the battery is low.
+
+Keeping a live screen uses more battery than leaving a Kindle asleep normally, especially when Wi-Fi cannot connect. At 5% battery or below, automatic weather downloads pause until charging.
 
 These are online forecast estimates for Brașov, not readings from a sensor in your home.
 

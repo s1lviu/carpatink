@@ -23,8 +23,11 @@ Transformă un Kindle într-o mică stație meteo cu vedere spre **Brașov**. Pe
 - Temperatura, cum se simte, vântul, umiditatea, apusul, bateria și șase repere ale prognozei.
 - Presiunea în **mmHg**, cu un grafic mic al direcției recente.
 - Ceas actualizat la fiecare minut când Kindle-ul este treaz și la 15 minute pe ecranul de repaus al configurației testate.
+- În repaus, Kindle-ul se trezește scurt pentru prognoză, apoi adoarme singur. Pe baterie, aceste treziri prin Wi-Fi sunt la cel puțin o oră distanță; ceasul schimbă doar o mică parte a ecranului, fără Wi-Fi.
 - Ultima prognoză bună rămâne vizibilă când nu merge Wi-Fi-ul. Atingi ecranul ca să reîncerci; ții apăsat ca să revii în KOReader.
 - Mai puține descărcări când vremea este stabilă sau bateria este aproape goală.
+
+Un ecran mereu actualizat consumă mai mult decât repausul obișnuit al Kindle-ului, mai ales când Wi-Fi-ul nu se poate conecta. La cel mult 5% baterie, descărcările meteo automate se opresc până la încărcare.
 
 Sunt estimări meteo pentru Brașov, nu măsurători făcute de un senzor din locuință.
 

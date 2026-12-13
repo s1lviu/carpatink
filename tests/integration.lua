@@ -77,7 +77,10 @@ local function alarm() local f,s=next(rtc.alarms);return f,s end
 local screen={w=600,h=800}
 function screen:getWidth()return self.w end
 function screen:getHeight()return self.h end
-local D={screen=screen,wakeup_mgr=rtc,hasKeys=function()return false end,isKindle=function()return true end,
+local powerd={state="active",toggles=0}
+function powerd:getPowerdState() return self.state end
+function powerd:toggleSuspend() self.toggles=self.toggles+1 end
+local D={screen=screen,wakeup_mgr=rtc,powerd=powerd,hasKeys=function()return false end,isKindle=function()return true end,
     supportsScreensaver=function()return true end,getPowerDevice=function()return power end}
 package.loaded.device=D
 local wifi={on=false,fail=false}
@@ -90,17 +93,19 @@ package.loaded["json"]=JSON
 local response=raw
 package.loaded["socket.http"]={request=function(req)assert(req.url==W.url);req.sink(response);req.sink(nil);return 1,200 end}
 package.loaded.socketutil={set_timeout=function()end,reset_timeout=function()end}
-package.loaded.logger={warn=function(...)print(...)end}
+package.loaded.logger={warn=function(...)print(...)end,info=function(...)print(...)end}
 package.loaded.gettext=function(v)return v end
 package.loaded.optmath={}
 package.loaded["ui/time"]={}
 package.loaded["ui/widget/infomessage"]={new=function(_,t)error(t.text)end}
 local E=require("ui/event")
-local UI={stack={},timers={}}
+local UI={stack={},timers={},repaints=0}
 function UI:unschedule(cb)self.timers[cb]=nil end
 function UI:scheduleIn(sec,cb)self.timers[cb]=sec end
 function UI:show(w)table.insert(self.stack,w)end
 function UI:setDirty(...)self.lastDirty={...}end
+function UI:forceRePaint() self.repaints=self.repaints+1 end
+function UI:waitForVSync() self.vsyncs=(self.vsyncs or 0)+1 end
 function UI:close(w)
  w:handleEvent(E:new("CloseWidget"))
  for i,v in ipairs(self.stack)do if v==w then table.remove(self.stack,i) break end end
@@ -115,7 +120,7 @@ local menu={};station:addToMainMenu(menu)
 menu.brasov.sub_item_table[1].callback()
 local b=assert(station.board)
 b.cache=os.tmpname();os.remove(b.cache)
-run(b.timer);assert(wifi.on);run(b.poll);assert(not wifi.on)
+run(b.timer);assert(wifi.on);run(b.poll);assert(b.state=="ok");wifi.on=false
 assert(b.state=="ok" and b.data.when=="12:15")
 local bb=BB.new(600,800,BB.TYPE_BB8)
 b:paintTo(bb,0,0)
@@ -141,14 +146,22 @@ for i=1,#after do
 end
 assert(changed>0)
 local function event(key,...)return b:handleEvent(E:new(key,...))end
-event("Suspend");assert(b.overlay and rtc.alarms[b.wake]==600 and #UI.stack==2)
+event("Suspend");assert(b.overlay and rtc.alarms[b.wake]==3600 and #UI.stack==2)
+powerd.state="screenSaver"
 assert(rtc.alarms[b.clockWake]==900-now%900+0.1 and rtc.alarms[b.clockWake]>60)
 assert(not UI.timers[b.clockTick])
 b.clockWake();rtc.alarms[b.clockWake]=nil
-run(b.clockTick);assert(rtc.alarms[b.clockWake] and UI.lastDirty[2]=="ui")
+assert(UI.repaints==1 and UI.vsyncs==1 and UI.lastDirty[2]=="ui", "RTC clock must repaint e-ink before the callback returns")
+run(b.clockRearm);assert(rtc.alarms[b.clockWake])
 b.wake();rtc.alarms[b.wake]=nil
-run(b.timer);run(b.poll);assert(b.state=="ok" and rtc.alarms[b.wake]==600)
-power.charging=true;event("Charging");assert(not rtc.alarms[b.wake] and rtc.alarms[b.clockWake] and UI.timers[b.timer]==600)
+run(b.weatherWakeTask)
+assert(powerd.toggles==1, "RTC weather refresh must briefly wake Kindle into active mode")
+powerd.state="active";event("Resume")
+run(b.timer);run(b.poll)
+assert(b.state=="ok" and UI.timers[b.autoSleepTask], "weather refresh must return to sleep")
+run(b.autoSleepTask);assert(powerd.toggles==2)
+event("Suspend");powerd.state="screenSaver"
+power.charging=true;event("Charging");assert(rtc.alarms[b.wake]==600 and rtc.alarms[b.clockWake] and not UI.timers[b.timer])
 power.charging=false;event("NotCharging");assert(rtc.alarms[b.wake])
 local beforeResume=BB.tostring(b.frame)
 now=now+120
@@ -158,11 +171,12 @@ assert(BB.tostring(b.frame)~=beforeResume and UI.lastDirty[2]=="ui")
 local pos=require("ui/geometry"):new{x=25,y=26,w=1,h=1}
 local function gesture(k) return event("Gesture",{ges=k,pos=pos}) end
 wifi.on=true;response="bad json"
-assert(gesture("tap"));run(b.poll);assert(b.state=="offline" and b.data and wifi.on)
+assert(gesture("tap"));while UI.timers[b.poll] do run(b.poll) end
+assert(b.state=="offline" and b.data and wifi.on)
 response=raw;wifi.on=true;wifi.fail=true
 assert(gesture("tap"));for _=1,4 do run(b.poll)end;assert(b.state=="ok" and wifi.on)
 response="bad json";wifi.on=false
-assert(gesture("tap"));while UI.timers[b.poll] do run(b.poll) end;assert(not wifi.on and b.state=="offline")
+assert(gesture("tap"));while UI.timers[b.poll] do run(b.poll) end;assert(b.state=="offline");wifi.on=false
 response=raw;wifi.fail=false;power.level=4;run(b.timer);assert(b.state=="low" and UI.timers[b.clockTick] and not UI.timers[b.timer])
 power.charging=true;event("Charging");run(b.poll);assert(b.state=="ok")
 assert(gesture("hold"));assert(not station.board and #UI.stack==0 and not next(UI.timers) and not alarm())
